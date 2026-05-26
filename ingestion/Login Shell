@@ -1,0 +1,69 @@
+yuriniella@Mac ~ % R                                                         
+
+R version 4.5.0 (2025-04-11) -- "How About a Twenty-Six"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: aarch64-apple-darwin20
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> setwd("/Users/yuriniella/Documents/GitHub/IMOS ATF PROFILE/IMOS_database_ne​‌​
+w")
+> source("ingestion/worker.R                                                 
++ ")
+Error in file(filename, "r", encoding = encoding) : 
+  cannot open the connection
+In addition: Warning message:
+In file(filename, "r", encoding = encoding) :
+  cannot open file 'ingestion/worker.R
+': No such file or directory
+> getwd()
+[1] "/Users/yuriniella/Documents/GitHub/IMOS ATF PROFILE/IMOS_database_new"
+> source("ingestion/worker.R")
+data.table 1.18.4 using 5 threads (see ?getDTthreads).  Latest news: r-datata​‌​
+ble.com
+
+Attaching package: ‘lubridate’
+
+The following objects are masked from ‘package:data.table’:
+
+    hour, isoweek, isoyear, mday, minute, month, quarter, second, wday,
+    week, yday, year
+
+The following objects are masked from ‘package:base’:
+
+    date, intersect, setdiff, union
+
+Warning messages:
+1: package ‘DBI’ was built under R version 4.5.2 
+2: package ‘data.table’ was built under R version 4.5.2 
+3: package ‘RPostgres’ was built under R version 4.5.2 
+4: package ‘lubridate’ was built under R version 4.5.2 
+> run_worker_once()                                                          
+Processing: /Users/yuriniella/Documents/GitHub/IMOS ATF PROFILE/IMOS_database​‌​
+_new/Example detections/VR2AR-X_600055_20240709_1.csv
+ [1] "Device Time (UTC)"    "Time"                 "Time Offset (h)"     
+ [4] "Time Correction (s)"  "Model"                "Serial Number"       
+ [7] "Channel"              "Detection Type"       "Full ID"             
+[10] "ID"                   "Raw Data"             "Transmitter Serial"  
+[13] "Signal Strength (dB)" "Noise (dB)"           "Gain (dB)"           
+[16] "Quality Score"        "Station Name"         "Latitude"            
+[19] "Longitude"            "GPS HDOP"            
+[1] "2023-04-18 03:50:01 UTC" "2024-07-09 01:30:31 UTC"
+Inserted 64182 detections
+> source("ingestion/worker.R")
+> run_worker_once()                                                
+Processing: /Users/yuriniella/Documents/GitHub/IMOS ATF PROFILE/IMOS_database​‌​
+_new/Example detections/VR2AR-X_600055_20240709_1.csv
+[1] "2023-04-18 03:50:01 UTC" "2024-07-09 01:30:31 UTC"
+Inserted 64182 detections
+> 

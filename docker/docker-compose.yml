@@ -1,0 +1,54 @@
+services:
+
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: telemetry-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: telemetry
+      POSTGRES_USER: telemetry_user
+      POSTGRES_PASSWORD: telemetry_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio
+    container_name: telemetry-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: telemetry-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+
+  ingestion-worker:
+    image: rocker/r-ver:4.3.2
+    container_name: telemetry-worker
+    depends_on:
+      - postgres
+      - rabbitmq
+      - minio
+    volumes:
+      - ../ingestion:/app
+    working_dir: /app
+    command: ["sleep", "infinity"]
+
+volumes:
+  postgres_data:
+  minio_data:
+    

@@ -1,0 +1,153 @@
+# Set working directory
+cd "Documents/GitHub/IMOS ATF PROFILE/IMOS_database_new/docker/"
+
+# Load partitions
+docker exec -i telemetry-postgres psql -U telemetry_user -d telemetry < partitions.sql
+
+# Start docker
+open -a Docker 
+
+# Run compose file
+docker compose up -d
+
+# API TESTS
+cd "Documents/GitHub/IMOS ATF PROFILE/IMOS_database_new/"
+Rscript api/api.R
+
+
+# Check it worked
+docker ps
+q
+# Load View
+docker exec -i telemetry-postgres psql -U telemetry_user -d telemetry < export_views.sql
+
+# Process sample VUE file
+docker exec -it telemetry-postgres psql -U telemetry_user -d telemetry
+
+INSERT INTO detection_staging (
+    file_name,
+    file_type,
+    s3_path,
+    upload_project_id
+)
+VALUES (
+    'test_vue.csv',
+    'VUE',
+    '/Users/yuriniella/Documents/GitHub/IMOS ATF PROFILE/IMOS_database_new/Example detections/250378_detections_2026.csv',
+    NULL
+);
+
+# Process sample Fathom file
+docker exec -it telemetry-postgres psql -U telemetry_user -d telemetry
+
+INSERT INTO detection_staging (
+    file_name,
+    file_type,
+    s3_path,
+    upload_project_id
+)
+VALUES (
+    'test_vue.csv',
+    'Fathom',
+    '/Users/yuriniella/Documents/GitHub/IMOS ATF PROFILE/IMOS_database_new/Example detections/VR2AR-X_600055_20240709_1.csv',
+    NULL
+);
+
+
+# Add sample receiver data 
+docker exec -it telemetry-postgres psql -U telemetry_user -d telemetry
+
+INSERT INTO receiver (
+    receiver_id,
+    receiver_serial_number
+)
+VALUES (
+    gen_random_uuid(),
+    'VR4-UWM-250378'
+);
+
+INSERT INTO receiver (
+    receiver_id,
+    receiver_serial_number
+)
+VALUES (
+    gen_random_uuid(),
+    'VR2ARX-69-600055'
+);
+
+# Add receiver deployment
+INSERT INTO receiver_deployment (
+    receiver_deployment_id,
+    receiver_id,
+    deployment_datetime,
+    recovery_datetime
+)
+SELECT
+    gen_random_uuid(),
+    receiver_id,
+    '2025-01-11 00:00:00',
+    '2025-10-11 00:00:00'
+FROM receiver
+WHERE receiver_serial_number = 'VR4-UWM-250378';
+
+INSERT INTO receiver_deployment (
+    receiver_deployment_id,
+    receiver_id,
+    deployment_datetime,
+    recovery_datetime
+)
+SELECT
+    gen_random_uuid(),
+    receiver_id,
+    '2023-01-01',
+    NULL
+FROM receiver
+WHERE receiver_serial_number = 'VR2ARX-69-600055';
+
+# Add sample transmitter
+INSERT INTO transmitter (
+    transmitter_id,
+    transmitter_code
+)
+VALUES (
+    gen_random_uuid(),
+    'A69-9004-7934'
+);
+
+INSERT INTO transmitter (
+    transmitter_id,
+    transmitter_code
+)
+VALUES (
+    gen_random_uuid(),
+    'A69-1601-60055'
+);
+
+# Add transmitter deployment
+INSERT INTO transmitter_deployment (
+    transmitter_deployment_id,
+    transmitter_id,
+    deployment_datetime,
+    recovery_datetime
+)
+SELECT
+    gen_random_uuid(),
+    transmitter_id,
+    '2023-01-01',
+    NULL
+FROM transmitter
+WHERE transmitter_code = 'A69-9004-7934';
+
+INSERT INTO transmitter_deployment (
+    transmitter_deployment_id,
+    transmitter_id,
+    deployment_datetime,
+    recovery_datetime
+)
+SELECT
+    gen_random_uuid(),
+    transmitter_id,
+    '2023-01-01',
+    NULL
+FROM transmitter
+WHERE transmitter_code = 'A69-1601-60055';
